@@ -16,3 +16,5 @@ GRANT SELECT
 GRANT SELECT, INSERT
   ON neurohealth_incat.evaluaciones_incat
   TO 'neurohealth_app'@'localhost';
+ 
+SHOW GRANTS FOR 'neurohealth_app'@'localhost';
