@@ -58,4 +58,5 @@ node --test src/incat.test.js
 
 ## Alcance y limitaciones
 
-El ingreso es simplificado: no hay autenticación ni control de acceso, y la identificación HC solo localiza un registro de demostración. Las evaluaciones registradas no cuentan con funciones de edición o eliminación. La configuración actual está orientada a ejecución local; todavía no incluye contenedores ni despliegue. No introducir datos de salud reales.
+El ingreso es simplificado: no hay autenticación ni control de acceso, y la identificación HC solo localiza un registro de demostración. Las evaluaciones registradas no cuentan con funciones de edición o eliminación. La configuración actual está orientada a ejecución local; todavía no incluye contenedores ni despliegue. 
+
