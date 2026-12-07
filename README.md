@@ -1,62 +1,132 @@
 # Neurohealth INCAT
 
-## Propósito
+## Descripción
 
-Este proyecto es un prototipo local para registrar evaluaciones de la escala INCAT y consultar su evolución en el tiempo. La aplicación incluye una interfaz para el profesional y una vista de consulta con códigos de demostración para pacientes. Se utilizan únicamente datos ficticios; no es un sistema clínico ni reemplaza la valoración de un profesional de salud.
+Prototipo web local para registrar evaluaciones de la escala INCAT y consultar el historial y la evolución de los puntajes. Incluye un módulo de consulta para el profesional y un portal de demostración para pacientes.
+
+Se utilizan únicamente datos ficticios. El prototipo no incluye autenticación y no debe utilizarse con información clínica real ni como reemplazo de una valoración profesional.
 
 ## Tecnologías
 
-- **Base de datos:** MySQL.
+- **Base de datos:** MySQL Community Server.
 - **Backend:** Node.js, Express, mysql2 y dotenv.
 - **Frontend:** React, Vite y React Router.
-- **Pruebas de reglas:** Node.js Test Runner (`node --test`).
-- **Gráfica:** SVG y CSS, sin dependencia de una biblioteca de gráficos.
+- **Pruebas de lógica:** Node.js Test Runner.
+- **Gráfica:** SVG y CSS.
 
-## Carpetas
+## Estructura del repositorio
 
-- `database/`: scripts SQL para crear el esquema (`01_esquema.sql`), configurar el usuario de la aplicación (`02_usuario_app.sql`), cargar registros ficticios (`03_datos_prueba.sql`) y el modelo EER (`neurohealth_incat.mwb`).
-- `backend/`: API y lógica INCAT. `src/server.js` configura Express; `src/db.js` abre el pool de conexiones MySQL; `src/incat.js` contiene la definición, validación y cálculo de la escala; `src/routes/` agrupa los endpoints de médicos, pacientes, evaluaciones e indicadores; `src/incat.test.js` prueba las reglas de puntaje y cambio.
-- `frontend/`: aplicación React. `src/api.js` centraliza las llamadas al backend; `src/pages/` contiene la portada, el panel médico, la vista de evolución y el portal de consulta; los archivos CSS definen el diseño adaptable.
+- **database/**: scripts SQL para crear el esquema, configurar el usuario de aplicación, cargar datos ficticios y el modelo EER de MySQL Workbench.
+- **backend/**: API y lógica INCAT. **src/server.js** inicia Express; **src/db.js** configura el pool MySQL; **src/incat.js** contiene la definición y reglas de cálculo; **src/routes/** contiene las rutas para médicos, pacientes, evaluaciones y estadísticas; **src/incat.test.js** prueba las reglas de la escala.
+- **frontend/**: interfaz React. **src/api.js** reúne las llamadas HTTP al backend; **src/pages/** contiene la portada, el panel médico y el portal de consulta; **vite.config.js** configura Vite y el proxy de desarrollo.
+- **README.md**: instrucciones de instalación y ejecución.
+- **.gitignore**: excluye archivos locales como **.env**, **node_modules/** y **dist/**.
 
-## Funcionalidades
+## Requisitos para Windows
 
-- Listar médicos y pacientes, buscar pacientes y consultar su historial.
-- Registrar evaluaciones con puntajes superior e inferior de 0 a 5. El total se calcula en la base de datos.
-- Consultar la línea base, la última evaluación, las diferencias entre evaluaciones y una gráfica temporal.
-- Consultar resultados mediante identificaciones HC ficticias.
+Descarga e instala:
 
-El cambio se interpreta según la regla codificada en el prototipo: una variación de un punto o más se marca como significativa. Esta lógica requiere validación clínica antes de cualquier uso asistencial.
+1. **Git for Windows**, para clonar el repositorio: [git-scm.com/downloads](https://git-scm.com/downloads).
+2. **Node.js 22.12 o posterior**; se recomienda una versión LTS. npm se instala junto con Node.js: [nodejs.org/en/download](https://nodejs.org/en/download/). La versión de Vite usada en este proyecto requiere Node.js 20.19+ o 22.12+.
+3. **MySQL Community Server 8.0.16 o posterior**: [dev.mysql.com/downloads/mysql](https://dev.mysql.com/downloads/mysql/). El esquema usa restricciones CHECK; MySQL aplica estas restricciones a partir de 8.0.16.
+4. **MySQL Workbench**, para ejecutar los scripts SQL y abrir el diagrama EER: [dev.mysql.com/downloads/workbench](https://dev.mysql.com/downloads/workbench/).
+5. Un navegador web actualizado.
 
-## Ejecución local
+**Opcional:** Visual Studio Code u otro editor para modificar archivos.
 
-Requisitos: Node.js, MySQL Server y MySQL Workbench. Primero, ejecutar en Workbench los scripts SQL en este orden: `01_esquema.sql`, `02_usuario_app.sql` (reemplazando el marcador de contraseña por una clave local) y `03_datos_prueba.sql`. Configurar `backend/.env` a partir de `backend/.env.example`; no subir `.env` al repositorio.
+## Descargar el repositorio
 
-En una terminal, iniciar el backend:
+Si el repositorio está configurado como privado, la cuenta de GitHub debe tener acceso antes de clonarlo.
 
-```powershell
+En PowerShell:
+
+~~~powershell
+git clone https://github.com/diegosalak/neurohealth-incat.git
+Set-Location .\neurohealth-incat
+~~~
+
+## Preparar MySQL
+
+1. Inicia el servicio de MySQL Server y confirma que acepte conexiones locales en el puerto **3306**.
+2. Abre una conexión local en MySQL Workbench.
+3. Ejecuta **database/01_esquema.sql** para crear la base de datos y sus tablas.
+4. Abre **database/02_usuario_app.sql**. Reemplaza el texto **REEMPLAZAR_EN_WORKBENCH** por una contraseña local para el usuario de la aplicación y ejecuta el script. Usa esa misma contraseña en el archivo **backend/.env**. No guardes ni subas una contraseña real en el repositorio; conserva el marcador en el archivo SQL versionado.
+5. Ejecuta **database/03_datos_prueba.sql** una sola vez para cargar médicos, pacientes y evaluaciones ficticias.
+
+El script de datos agrega registros y no está diseñado para ejecutarse repetidamente sobre la misma base.
+
+## Configurar el backend
+
+Desde la raíz del repositorio, en PowerShell:
+
+~~~powershell
+Set-Location .\backend
+Copy-Item .env.example .env
+~~~
+
+Abre **backend/.env** y revisa sus valores. La contraseña debe coincidir con la que configuraste para el usuario MySQL:
+
+- **DB_HOST**: dirección local de MySQL; en el ejemplo, **127.0.0.1**.
+- **DB_PORT**: puerto de MySQL; en el ejemplo, **3306**.
+- **DB_USER**: usuario de la aplicación; en el ejemplo, **neurohealth_app**.
+- **DB_PASSWORD**: contraseña local que configuraste.
+- **DB_NAME**: nombre de la base; en el ejemplo, **neurohealth_incat**.
+- **PORT**: puerto del backend; en el ejemplo, **3001**.
+
+El archivo **.env** es local y está excluido de Git. No incluyas contraseñas en capturas, commits ni mensajes.
+
+## Instalar dependencias e iniciar la aplicación
+
+Después de clonar el proyecto, abre dos terminales de PowerShell desde la raíz.
+
+**Terminal 1: backend**
+
+~~~powershell
 Set-Location .\backend
 npm install
 npm run dev
-```
+~~~
 
-En otra terminal, iniciar el frontend:
+El backend queda escuchando normalmente en **http://localhost:3001**.
 
-```powershell
+**Terminal 2: frontend**
+
+~~~powershell
 Set-Location .\frontend
 npm install
 npm run dev
-```
+~~~
 
-Vite reenvía las llamadas `/api` al backend local en el puerto 3001. La dirección del frontend se muestra en la terminal de Vite.
+Abre en el navegador la dirección **Local** que Vite muestra en la terminal; normalmente es **http://localhost:5173**. Mantén abiertas ambas terminales mientras uses la aplicación.
 
-Para ejecutar las pruebas unitarias del backend:
+Durante el desarrollo, Vite reenvía las solicitudes que empiezan por **/api** al backend local en el puerto 3001.
 
-```powershell
+## Comprobación y pruebas
+
+- Estado de la API y conexión MySQL: abre **http://localhost:3001/api/salud**. Una respuesta con **"estado":"ok"** indica que el backend pudo consultar MySQL.
+- Pruebas de reglas INCAT:
+
+~~~powershell
 Set-Location .\backend
 node --test src/incat.test.js
-```
+~~~
 
-## Alcance y limitaciones
+- Revisión del frontend:
 
-El ingreso es simplificado: no hay autenticación ni control de acceso, y la identificación HC solo localiza un registro de demostración. Las evaluaciones registradas no cuentan con funciones de edición o eliminación. La configuración actual está orientada a ejecución local; todavía no incluye contenedores ni despliegue. 
+~~~powershell
+Set-Location .\frontend
+npm run lint
+npm run build
+~~~
+
+## Funcionamiento general
+
+El frontend envía solicitudes HTTP a las rutas de Express. El backend valida los datos, ejecuta consultas parametrizadas usando el pool de **mysql2** y devuelve respuestas JSON. MySQL conserva los registros y aplica restricciones del esquema, incluida la validación del rango de puntajes y el cálculo del puntaje total.
+
+## Limitaciones y seguridad
+
+- La ejecución descrita es local; el proyecto no incluye contenedores Docker ni instrucciones de despliegue.
+- La identificación HC de demostración permite localizar un registro, pero no autentica la identidad del usuario.
+- Se usan datos ficticios. No ingreses datos de salud reales.
+- La regla de interpretación de cambios es lógica del prototipo y debe validarse con profesionales antes de cualquier uso clínico.
 
